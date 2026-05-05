@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Encuesta Comercial – Agroconsulta +VOS</title>
+    <style>
+        :root {
+            --primary: #2d6a4f;
+            --primary-light: #40916c;
+            --secondary: #d4af37;
+            --bg-color: #f4f7f6;
+            --surface: #ffffff;
+            --text-main: #2b2b2b;
+            --text-muted: #555555;
+            --internal-bg: #fff9e6;
+            --border-radius: 12px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+        body { background-color: var(--bg-color); color: var(--text-main); padding-bottom: 90px; }
+
+        .container { max-width: 900px; margin: 0 auto; padding: 15px; }
+
+        header { background-color: var(--primary); color: white; padding: 25px 15px; text-align: center; border-radius: 0 0 var(--border-radius) var(--border-radius); box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        header h1 { font-size: 24px; margin-bottom: 8px; }
+        header h2 { font-size: 15px; font-weight: normal; color: #e9ecef; }
+        .stats-badge { margin-top: 15px; font-size: 13px; font-weight: bold; padding: 6px 15px; border-radius: 15px; display: inline-block; background: var(--secondary); color: white;}
+
+        .card { background: var(--surface); border-radius: var(--border-radius); padding: 22px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .card-internal { background: var(--internal-bg); border: 2px solid var(--secondary); }
+        .card h3 { color: var(--primary); margin-bottom: 18px; font-size: 19px; font-weight: 600; border-bottom: 1px solid #eee; padding-bottom: 10px;}
+        
+        .form-row { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 15px;}
+        .form-col { flex: 1; min-width: 250px; }
+        
+        label.section-label { display: block; font-weight: 600; margin-bottom: 10px; font-size: 15px; color: #333; line-height: 1.4;}
+        .help-text { font-size: 13px; color: #d97706; font-weight: bold; display: block; margin-bottom: 10px; margin-top: -5px;}
+        
+        input[type="text"], input[type="email"], input[type="tel"], select, textarea {
+            width: 100%; padding: 14px; border: 1px solid #ccc; border-radius: 8px; font-size: 15px; background-color: #fafafa; margin-bottom: 12px; transition: border 0.3s;
+        }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary); outline: none; background: white;}
+
+        /* Diseño Ágil tipo "Chips/Botones" para opciones múltiples */
+        .chip-group { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;}
+        .chip-label {
+            flex: 1 1 auto; min-width: 140px; text-align: center; padding: 12px 15px; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.2s; user-select: none; display: flex; align-items: center; justify-content: center; line-height: 1.2;
+        }
+        .chip-label input { display: none; }
+        .chip-label.selected { background: #e8f5e9; border-color: var(--primary); color: var(--primary); font-weight: bold; box-shadow: 0 2px 4px rgba(45,106,79,0.2); }
+        .chip-label.disabled { opacity: 0.5; cursor: not-allowed; background: #e9ecef; border-color: #dee2e6; color: #6c757d; }
+
+        .scale-group { display: flex; gap: 8px; margin-top: 5px; margin-bottom: 15px; }
+        .scale-item { flex: 1; }
+        .scale-item label { padding: 15px 5px; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: bold; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 5px; margin:0; height: 100%;}
+        .scale-item label span { font-size: 12px; font-weight: normal; line-height: 1.1; }
+        .scale-item label input { display: none; }
+        .scale-item label.selected { background: var(--primary); color: white; border-color: var(--primary); }
+
+        .actions-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: white; padding: 15px 20px; box-shadow: 0 -2px 15px rgba(0,0,0,0.1); display: flex; gap: 15px; z-index: 100; justify-content: center;}
+        .btn { padding: 15px 20px; font-size: 16px; font-weight: bold; border-radius: 8px; border: none; cursor: pointer; text-align: center; transition: background 0.3s;}
+        .btn-primary { background: var(--primary); color: white; flex: 2; max-width: 400px;}
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); flex: 1; max-width: 200px;}
+        .btn-whatsapp { background: #25D366; color: white; width: 100%; margin-top: 15px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px;}
+
+        /* MODAL FINAL DE AGRADECIMIENTO */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); display: flex; justify-content: center; align-items: center; z-index: 1000;
+        }
+        .modal.hidden { display: none !important; }
+        .modal-content {
+            background: white; padding: 30px 20px; border-radius: var(--border-radius);
+            text-align: center; max-width: 550px; width: 90%; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            animation: popIn 0.3s ease-out forwards;
+            max-height: 95vh; overflow-y: auto;
+        }
+        .modal-icon { font-size: 60px; margin-bottom: 15px; }
+        .modal-content h2 { color: var(--primary); margin-bottom: 10px; font-size: 22px; }
+        .modal-content p { color: var(--text-muted); margin-bottom: 25px; line-height: 1.5; font-size: 15px;}
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @media (max-width: 600px) {
+            .scale-group { flex-direction: column; }
+            .scale-item label { flex-direction: row; justify-content: flex-start; gap: 15px; padding: 12px; }
+            .chip-label { min-width: 100%; justify-content: flex-start; text-align: left;}
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Encuesta de Vinculación Comercial – Agroconsulta +VOS</h1>
+        <h2>Expo Minera San Juan | Abastecimiento local, trazabilidad y sostenibilidad</h2>
+        <div class="stats-badge" id="counterBadge">Encuestas guardadas: 0</div>
+    </header>
+
+    <div class="container">
+        <form id="surveyForm">
+            
+            <!-- 1. DATOS BÁSICOS -->
+            <div class="card">
+                <h3>1. Datos básicos del contacto</h3>
+                <div class="form-row">
+                    <div class="form-col"><input type="text" name="empresa" required placeholder="Empresa *"></div>
+                    <div class="form-col"><input type="text" name="nombre" required placeholder="Nombre y apellido *"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-col"><input type="email" name="mail" placeholder="Mail"></div>
+                    <div class="form-col"><input type="tel" name="telefono" placeholder="Teléfono / WhatsApp"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-col">
+                        <select name="tipo_empresa" required>
+                            <option value="" disabled selected>Tipo de empresa *</option>
+                            <option value="Operadora minera">Operadora minera</option>
+                            <option value="Catering / alimentación">Catering / alimentación</option>
+                            <option value="Campamento / servicios generales">Campamento / servicios generales</option>
+                            <option value="Supermercado / retail">Supermercado / retail</option>
+                            <option value="Proveedor minero">Proveedor minero</option>
+                            <option value="Institución / cámara / gobierno">Institución / cámara / gobierno</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+                    <div class="form-col"><input type="text" name="cargo" placeholder="Cargo"></div>
+                </div>
+            </div>
+
+            <!-- 2. INFLUENCIA -->
+            <div class="card">
+                <h3>2. Demanda e Influencia</h3>
+                <label class="section-label">¿Su empresa compra o influye en la compra de alimentos, productos regionales o servicios vinculados al abastecimiento?</label>
+                <div class="chip-group">
+                    <label class="chip-label"><input type="radio" name="q2_influencia" value="Sí, compra directamente"> Sí, compra directamente</label>
+                    <label class="chip-label"><input type="radio" name="q2_influencia" value="Sí, influye o recomienda proveedores"> Sí, influye o recomienda</label>
+                    <label class="chip-label"><input type="radio" name="q2_influencia" value="No compra, pero puede vincularnos"> No compra, pero vincula</label>
+                    <label class="chip-label"><input type="radio" name="q2_influencia" value="No aplica"> No aplica</label>
+                </div>
+                <input type="text" name="q2_comentario" placeholder="Comentario breve (opcional)">
+            </div>
+
+            <!-- 3. PRODUCTOS -->
+            <div class="card">
+                <h3>3. Interés en Productos</h3>
+                <label class="section-label">¿Qué productos agroalimentarios podrían tener interés para su empresa o sus contratistas? (Selección múltiple)</label>
+                <div class="chip-group">
+                    <label class="chip-label"><input type="checkbox" name="q3_productos" value="Frutas y verduras frescas"> Frutas y verduras frescas</label>
+                    <label class="chip-label"><input type="checkbox" name="q3_productos" value="Huevos"> Huevos</label>
+                    <label class="chip-label"><input type="checkbox" name="q3_productos" value="Carne / cordero / chacinados"> Carne / cordero / chacinados</label>
+                    <label class="chip-label"><input type="checkbox" name="q3_productos" value="Pasas de uva"> Pasas de uva</label>
+                    <label class="chip-label"><input type="checkbox" name="q3_productos" value="Pistacho / frutos secos"> Pistacho / frutos secos</label>
+                    <label class="chip-label"><input type="checkbox" name="q3_productos" value="Aceite de oliva / aceitunas"> Aceite de oliva / aceitunas</label>
+                    <label class="chip-label"><input type="checkbox" name="q3_productos" value="Conservas / dulces / productos regionales"> Conservas / regionales</label>
+                    <label class="chip-label"><input type="checkbox" name="q3_productos" value="Alimentos procesados con BPM"> Procesados con BPM</label>
+                    <label class="chip-label"><input type="checkbox" name="q3_productos" value="Productos orgánicos o sin residuos químicos"> Orgánicos / Sin residuos</label>
+                    <label class="chip-label"><input type="checkbox" name="q3_productos" value="Otro"> Otro</label>
+                </div>
+                <input type="text" name="q3_detalle" placeholder="Detalle adicional">
+            </div>
+
+            <!-- 4. PROBLEMAS -->
+            <div class="card">
+                <h3>4. Problemáticas Actuales</h3>
+                <label class="section-label">¿Cuáles son hoy los principales problemas para comprar productos locales o regionales? (Selección múltiple)</label>
+                <div class="chip-group">
+                    <label class="chip-label"><input type="checkbox" name="q4_problemas" value="Falta de volumen"> Falta de volumen</label>
+                    <label class="chip-label"><input type="checkbox" name="q4_problemas" value="Falta de continuidad"> Falta de continuidad</label>
+                    <label class="chip-label"><input type="checkbox" name="q4_problemas" value="Falta de calidad homogénea"> Falta de calidad homogénea</label>
+                    <label class="chip-label"><input type="checkbox" name="q4_problemas" value="Problemas de logística"> Problemas de logística</label>
+                    <label class="chip-label"><input type="checkbox" name="q4_problemas" value="Falta de documentación / formalidad"> Falta doc. / formalidad</label>
+                    <label class="chip-label"><input type="checkbox" name="q4_problemas" value="Falta de trazabilidad"> Falta de trazabilidad</label>
+                    <label class="chip-label"><input type="checkbox" name="q4_problemas" value="Falta de certificaciones"> Falta de certificaciones</label>
+                    <label class="chip-label"><input type="checkbox" name="q4_problemas" value="Precios poco competitivos"> Precios poco competitivos</label>
+                    <label class="chip-label"><input type="checkbox" name="q4_problemas" value="Poca información sobre proveedores locales"> Poca info sobre proveedores</label>
+                    <label class="chip-label"><input type="checkbox" name="q4_problemas" value="No tenemos problemas relevantes"> No tenemos problemas</label>
+                    <label class="chip-label"><input type="checkbox" name="q4_problemas" value="No sabe / no responde"> No sabe / no responde</label>
+                </div>
+            </div>
+
+            <!-- 5. REQUISITOS -->
+            <div class="card">
+                <h3>5. Requisitos para Proveedores</h3>
+                <label class="section-label">¿Qué requisitos debería cumplir un proveedor agroalimentario para ser considerado? (Selección múltiple)</label>
+                <div class="chip-group">
+                    <label class="chip-label"><input type="checkbox" name="q5_requisitos" value="Habilitación bromatológica"> Hab. bromatológica</label>
+                    <label class="chip-label"><input type="checkbox" name="q5_requisitos" value="SENASA / registros correspondientes"> SENASA / Registros</label>
+                    <label class="chip-label"><input type="checkbox" name="q5_requisitos" value="Buenas Prácticas Agrícolas"> BPA</label>
+                    <label class="chip-label"><input type="checkbox" name="q5_requisitos" value="Buenas Prácticas de Manufactura"> BPM</label>
+                    <label class="chip-label"><input type="checkbox" name="q5_requisitos" value="Trazabilidad del origen"> Trazabilidad del origen</label>
+                    <label class="chip-label"><input type="checkbox" name="q5_requisitos" value="Análisis de residuos / inocuidad"> Análisis residuos / Inocuidad</label>
+                    <label class="chip-label"><input type="checkbox" name="q5_requisitos" value="Certificación de sustentabilidad"> Cert. sustentabilidad</label>
+                    <label class="chip-label"><input type="checkbox" name="q5_requisitos" value="Capacidad logística"> Capacidad logística</label>
+                    <label class="chip-label"><input type="checkbox" name="q5_requisitos" value="Facturación y cumplimiento administrativo"> Facturación y Admin</label>
+                    <label class="chip-label"><input type="checkbox" name="q5_requisitos" value="Seguro / documentación laboral"> Seguro / Doc. laboral</label>
+                    <label class="chip-label"><input type="checkbox" name="q5_requisitos" value="Otro"> Otro</label>
+                </div>
+            </div>
+
+            <!-- 6. VALOR DE LA RED -->
+            <div class="card">
+                <h3>6. Percepción de Valor</h3>
+                <label class="section-label">¿Qué valor tendría para ustedes acceder a una red de productores sanjuaninos ordenados, trazables y acompañados técnicamente?</label>
+                <div class="scale-group">
+                    <div class="scale-item"><label><input type="radio" name="q6_valor" value="1. Sin valor actual">1<span>Sin valor actual</span></label></div>
+                    <div class="scale-item"><label><input type="radio" name="q6_valor" value="2. Bajo valor">2<span>Bajo valor</span></label></div>
+                    <div class="scale-item"><label><input type="radio" name="q6_valor" value="3. Interesante, a evaluar">3<span>Interesante</span></label></div>
+                    <div class="scale-item"><label><input type="radio" name="q6_valor" value="4. Alto valor">4<span>Alto valor</span></label></div>
+                    <div class="scale-item"><label><input type="radio" name="q6_valor" value="5. Muy alto valor">5<span>Muy alto valor</span></label></div>
+                </div>
+                <input type="text" name="q6_comentario" placeholder="Comentario sobre el valor percibido">
+            </div>
+
+            <!-- 7. ÁREAS -->
+            <div class="card">
+                <h3>7. Involucramiento Interno</h3>
+                <label class="section-label">¿Qué área de su empresa debería participar en una reunión para evaluar esta propuesta? (Selección múltiple)</label>
+                <div class="chip-group">
+                    <label class="chip-label"><input type="checkbox" name="q7_area" value="Compras"> Compras</label>
+                    <label class="chip-label"><input type="checkbox" name="q7_area" value="Sustentabilidad"> Sustentabilidad</label>
+                    <label class="chip-label"><input type="checkbox" name="q7_area" value="Relaciones comunitarias"> Relaciones comunitarias</label>
+                    <label class="chip-label"><input type="checkbox" name="q7_area" value="Abastecimiento / supply chain"> Abastecimiento</label>
+                    <label class="chip-label"><input type="checkbox" name="q7_area" value="Calidad / inocuidad"> Calidad / inocuidad</label>
+                    <label class="chip-label"><input type="checkbox" name="q7_area" value="Administración / proveedores"> Admin / Proveedores</label>
+                    <label class="chip-label"><input type="checkbox" name="q7_area" value="Operaciones / campamento"> Operaciones / Campamento</label>
+                    <label class="chip-label"><input type="checkbox" name="q7_area" value="Catering tercerizado"> Catering tercerizado</label>
+                    <label class="chip-label"><input type="checkbox" name="q7_area" value="Gerencia general"> Gerencia general</label>
+                    <label class="chip-label"><input type="checkbox" name="q7_area" value="Otro"> Otro</label>
+                </div>
+            </div>
+
+            <!-- 8. PILOTO -->
+            <div class="card">
+                <h3>8. Disposición a Piloto</h3>
+                <label class="section-label">¿Estarían dispuestos a participar en una prueba piloto de abastecimiento local trazable?</label>
+                <div class="chip-group">
+                    <label class="chip-label"><input type="radio" name="q8_piloto" value="Sí"> Sí</label>
+                    <label class="chip-label"><input type="radio" name="q8_piloto" value="Tal vez, según producto y condiciones"> Tal vez</label>
+                    <label class="chip-label"><input type="radio" name="q8_piloto" value="No por ahora"> No por ahora</label>
+                    <label class="chip-label"><input type="radio" name="q8_piloto" value="No aplica"> No aplica</label>
+                </div>
+                <input type="text" name="q8_producto_prueba" placeholder="Producto o línea que podría probarse">
+            </div>
+
+            <!-- 9. VALOR AGROCONSULTA -->
+            <div class="card">
+                <h3>9. Propuesta de Valor (+VOS)</h3>
+                <label class="section-label">Desde su mirada, ¿qué sería más valioso que Agroconsulta pueda ofrecer?</label>
+                <span class="help-text">Seleccionar hasta 3 opciones</span>
+                <div class="chip-group" id="grupo_q9">
+                    <label class="chip-label"><input type="checkbox" name="q9_valor" value="Identificar productores confiables"> Identificar productores</label>
+                    <label class="chip-label"><input type="checkbox" name="q9_valor" value="Ordenar productores bajo BPA/BPM"> Ordenar bajo BPA/BPM</label>
+                    <label class="chip-label"><input type="checkbox" name="q9_valor" value="Acompañar técnicamente la producción"> Acompañar técnicamente</label>
+                    <label class="chip-label"><input type="checkbox" name="q9_valor" value="Garantizar trazabilidad y registros"> Garantizar trazabilidad</label>
+                    <label class="chip-label"><input type="checkbox" name="q9_valor" value="Coordinar certificaciones con terceros"> Coordinar certificaciones</label>
+                    <label class="chip-label"><input type="checkbox" name="q9_valor" value="Consolidar volumen entre varios"> Consolidar volumen</label>
+                    <label class="chip-label"><input type="checkbox" name="q9_valor" value="Coordinar logística y entregas"> Coordinar logística</label>
+                    <label class="chip-label"><input type="checkbox" name="q9_valor" value="Presentar carpeta comercial local"> Carpeta comercial local</label>
+                    <label class="chip-label"><input type="checkbox" name="q9_valor" value="Medir impacto social, ambiental, econ"> Medir triple impacto</label>
+                    <label class="chip-label"><input type="checkbox" name="q9_valor" value="Capacitar productores y proveedores"> Capacitar productores</label>
+                </div>
+            </div>
+
+            <!-- 10. PRÓXIMOS PASOS -->
+            <div class="card">
+                <h3>10. Próximos Pasos</h3>
+                <label class="section-label">¿Podemos contactarlos después de la Expo para profundizar esta oportunidad?</label>
+                <div class="chip-group">
+                    <label class="chip-label"><input type="radio" name="q10_contacto" value="Sí, coordinar reunión"> Sí, coordinar reunión</label>
+                    <label class="chip-label"><input type="radio" name="q10_contacto" value="Sí, enviar información por mail"> Sí, enviar info por mail</label>
+                    <label class="chip-label"><input type="radio" name="q10_contacto" value="Sí, contactar a otra persona"> Sí, contactar a otro</label>
+                    <label class="chip-label"><input type="radio" name="q10_contacto" value="No por ahora"> No por ahora</label>
+                </div>
+                
+                <label class="section-label" style="margin-top: 15px;">Próximo paso sugerido:</label>
+                <select name="q10_paso_sugerido">
+                    <option value="" disabled selected>Seleccionar...</option>
+                    <option value="Reunión presencial">Reunión presencial</option>
+                    <option value="Reunión virtual">Reunión virtual</option>
+                    <option value="Enviar presentación">Enviar presentación</option>
+                    <option value="Enviar propuesta piloto">Enviar propuesta piloto</option>
+                    <option value="Derivar a otra área">Derivar a otra área</option>
+                    <option value="Otro">Otro</option>
+                </select>
+            </div>
+
+            <!-- SECCIÓN INTERNA -->
+            <div class="card card-internal">
+                <h3>Uso Interno (No leer - Completar después)</h3>
+                
+                <label class="section-label">Nivel de oportunidad:</label>
+                <div class="chip-group">
+                    <label class="chip-label"><input type="radio" name="int_oportunidad" value="Alta"> 🔥 Alta</label>
+                    <label class="chip-label"><input type="radio" name="int_oportunidad" value="Media" checked> 🟡 Media</label>
+                    <label class="chip-label"><input type="radio" name="int_oportunidad" value="Baja"> ⚪ Baja</label>
+                    <label class="chip-label"><input type="radio" name="int_oportunidad" value="No aplica"> ❌ No aplica</label>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-col">
+                        <label class="section-label">Tipo de oportunidad detectada:</label>
+                        <select name="int_tipo_oportunidad">
+                            <option value="" disabled selected>Seleccionar...</option>
+                            <option value="Compra directa de alimentos">Compra directa de alimentos</option>
+                            <option value="Contacto con catering">Contacto con catering</option>
+                            <option value="Desarrollo de proveedores locales">Desarrollo de proveedores locales</option>
+                            <option value="Certificación / trazabilidad">Certificación / trazabilidad</option>
+                            <option value="Sustentabilidad / impacto">Sustentabilidad / impacto</option>
+                            <option value="Alianza institucional">Alianza institucional</option>
+                            <option value="Financiamiento / apoyo">Financiamiento / apoyo</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+                    <div class="form-col">
+                        <label class="section-label">Acción recomendada:</label>
+                        <select name="int_accion_recomendada">
+                            <option value="" disabled selected>Seleccionar...</option>
+                            <option value="Llamar en menos de 48 horas">Llamar en < 48hs</option>
+                            <option value="Enviar presentación">Enviar presentación</option>
+                            <option value="Pedir reunión formal">Pedir reunión formal</option>
+                            <option value="Derivar a equipo interno">Derivar a equipo interno</option>
+                            <option value="Guardar contacto para futuro">Guardar para futuro</option>
+                            <option value="Descartar por ahora">Descartar por ahora</option>
+                        </select>
+                    </div>
+                </div>
+
+                <label class="section-label">Observaciones finales del encuestador:</label>
+                <textarea name="int_observaciones" rows="3" placeholder="Anotaciones clave de la charla, interés real, etc."></textarea>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- BARRA DE ACCIONES FIJA -->
+    <div class="actions-bar">
+        <button class="btn btn-outline" id="btnExport" type="button">📥 Exportar CSV</button>
+        <button class="btn btn-primary" id="btnSave" type="button">💾 Guardar Respuesta</button>
+    </div>
+
+    <!-- MODAL DE AGRADECIMIENTO Y WHATSAPP -->
+    <div id="thankYouModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-icon">✅</div>
+            <h2>¡Encuesta Guardada!</h2>
+            
+            <div style="text-align: left; font-size: 14px; line-height: 1.6; color: var(--text-muted); margin-bottom: 25px;">
+                <p style="margin-bottom: 10px; color: var(--primary); font-size: 17px; text-align: center;"><strong>¡Gracias por participar!</strong></p>
+                <p style="margin-bottom: 10px;">Desde <strong>Agroconsulta SRL</strong> estamos en proceso de auditoría para certificar como Empresa B y desarrollando <strong>+VOS Sinergia Agro</strong>, un ecosistema de trabajo que busca conectar producción local, trazabilidad, buenas prácticas, sostenibilidad y nuevas oportunidades comerciales.</p>
+                <p style="margin-bottom: 10px;">El objetivo de este relevamiento es escuchar a empresas vinculadas a la minería, catering, proveedores, instituciones y compradores estratégicos para entender cómo podemos fortalecer el abastecimiento local con productores sanjuaninos más ordenados, confiables y acompañados técnicamente.</p>
+                <p style="margin-bottom: 15px;">Creemos que la minería puede ser una gran oportunidad para impulsar desarrollo territorial, compras locales e impacto positivo. Sus respuestas nos ayudarán a diseñar propuestas concretas que sirvan tanto a las empresas como a los productores de San Juan.</p>
+                
+                <div style="background: var(--internal-bg); padding: 15px; border-radius: 8px; border: 1px solid var(--secondary); font-size: 13px; color: #444;">
+                    <strong style="color: var(--primary); display: block; margin-bottom: 5px; font-size: 14px;">Contacto:</strong>
+                    Leandro Javier García Ejarque<br>
+                    Agroconsulta SRL<br>
+                    <strong>Tel./WhatsApp:</strong> 351 5173310<br>
+                    <strong>Mail:</strong> garciaejarquel@gmail.com<br>
+                    <strong>Instagram:</strong> @agroconsultasj
+                </div>
+            </div>
+            
+            <button class="btn btn-primary" id="btnNuevaEncuesta" style="width: 100%;">Continuar (Nueva Encuesta)</button>
+            <button class="btn btn-whatsapp" id="btnEnviarWhatsApp">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c-.003 1.396.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.005-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232"/>
+                </svg>
+                Enviar a mi teléfono (WhatsApp)
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 🛠️ CONFIGURACIÓN DE TU TELÉFONO AQUÍ 🛠️
+        // Ingresa tu número con el código de país (54 para Argentina) y el 9, sin espacios ni símbolos.
+        const MI_TELEFONO_WHATSAPP = "5493515173310"; 
+        // ==========================================
+
+        const STORAGE_KEY = 'agroconsulta_expo_minera_final';
+        let encuestas = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        let ultimaRespuestaGuardada = null; // Para enviar por WA después
+        
+        const form = document.getElementById('surveyForm');
+        const btnSave = document.getElementById('btnSave');
+        const btnExport = document.getElementById('btnExport');
+        const counterBadge = document.getElementById('counterBadge');
+        
+        const modal = document.getElementById('thankYouModal');
+        const btnNuevaEncuesta = document.getElementById('btnNuevaEncuesta');
+        const btnEnviarWhatsApp = document.getElementById('btnEnviarWhatsApp');
+
+        // Actualizar contador al cargar
+        actualizarContador();
+
+        function actualizarContador() {
+            counterBadge.textContent = `Encuestas guardadas: ${encuestas.length}`;
+        }
+
+        // Estilos visuales tipo Botón/Chip
+        function aplicarEstilosChips() {
+            document.querySelectorAll('.chip-label, .scale-item label').forEach(label => {
+                const input = label.querySelector('input');
+                input.addEventListener('change', () => {
+                    if(input.type === 'radio') {
+                        const name = input.name;
+                        document.querySelectorAll(`input[name="${name}"]`).forEach(radio => {
+                            radio.closest('label').classList.remove('selected');
+                        });
+                    }
+                    label.classList.toggle('selected', input.checked);
+                });
+            });
+        }
+        aplicarEstilosChips();
+
+        // Lógica: Máximo 3 opciones en la Pregunta 9 (Valor Agroconsulta)
+        const q9Checks = document.querySelectorAll('input[name="q9_valor"]');
+        q9Checks.forEach(box => {
+            box.addEventListener('change', () => {
+                let checkedCount = document.querySelectorAll('input[name="q9_valor"]:checked').length;
+                if (checkedCount >= 3) {
+                    q9Checks.forEach(b => { 
+                        if (!b.checked) { b.disabled = true; b.closest('.chip-label').classList.add('disabled'); }
+                    });
+                } else {
+                    q9Checks.forEach(b => { b.disabled = false; b.closest('.chip-label').classList.remove('disabled'); });
+                }
+            });
+        });
+
+        // ==========================================
+        // GUARDAR RESPUESTA Y ABRIR MODAL
+        // ==========================================
+        btnSave.addEventListener('click', () => {
+            if (!form.checkValidity()) {
+                form.reportValidity(); 
+                return;
+            }
+
+            const formData = new FormData(form);
+            const respuesta = { fecha: new Date().toLocaleString('es-AR') };
+
+            // Extraer datos y agrupar checkboxes con el separador " | "
+            for (let [key, value] of formData.entries()) {
+                if (respuesta[key]) {
+                    respuesta[key] = respuesta[key] + " | " + value;
+                } else {
+                    respuesta[key] = value;
+                }
+            }
+
+            // Guardar localmente
+            encuestas.push(respuesta);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(encuestas));
+            actualizarContador();
+
+            // Guardar en memoria temporal para enviarlo por WA si decide hacerlo
+            ultimaRespuestaGuardada = respuesta;
+
+            // Mostrar el Modal de Agradecimiento
+            modal.classList.remove('hidden');
+        });
+
+        // ==========================================
+        // ACCIONES DENTRO DEL MODAL
+        // ==========================================
+        
+        // Opción 1: Solo cerrar y hacer una nueva (Sin enviar a WhatsApp)
+        btnNuevaEncuesta.addEventListener('click', () => {
+            limpiarFormulario();
+        });
+
+        // Opción 2: Enviar a mi propio WhatsApp y luego limpiar
+        btnEnviarWhatsApp.addEventListener('click', () => {
+            if(!ultimaRespuestaGuardada) return;
+
+            const r = ultimaRespuestaGuardada;
+            
+            // Armamos un texto formateado lindo para WhatsApp
+            const textoMensaje = 
+`🚀 *NUEVA ENCUESTA EXPO MINERA* 🚀
+
+🏢 *Empresa:* ${r.empresa || 'N/A'} (${r.tipo_empresa || 'Sin rubro'})
+👤 *Contacto:* ${r.nombre || 'N/A'} - ${r.cargo || 'Sin cargo'}
+📞 *Tel:* ${r.telefono || 'No dejó'}
+📧 *Mail:* ${r.mail || 'No dejó'}
+
+--- PERFILADO ---
+🎯 *Oportunidad:* ${r.int_oportunidad || 'No definido'} | 💡 *Tipo:* ${r.int_tipo_oportunidad || 'No definido'}
+🛒 *Interés en:* ${r.q3_productos || 'No especificó'}
+⚠️ *Dolores:* ${r.q4_problemas || 'No especificó'}
+✅ *Valoran de +VOS:* ${r.q9_valor || 'No especificó'}
+
+--- PRÓXIMO PASO ---
+🤝 *Acuerdo:* ${r.q10_paso_sugerido || 'No definido'}
+📌 *Acción interna:* ${r.int_accion_recomendada || 'No definida'}
+📝 *Notas:* ${r.int_observaciones || 'Sin notas'}`;
+
+            // Abrimos WhatsApp con el mensaje pre-cargado
+            const urlWA = `https://wa.me/${MI_TELEFONO_WHATSAPP}?text=${encodeURIComponent(textoMensaje)}`;
+            window.open(urlWA, '_blank');
+
+            // Limpiamos el formulario para la siguiente persona
+            limpiarFormulario();
+        });
+
+        function limpiarFormulario() {
+            form.reset();
+            document.querySelectorAll('label.selected').forEach(lbl => lbl.classList.remove('selected'));
+            q9Checks.forEach(b => {
+                b.disabled = false;
+                b.closest('.chip-label').classList.remove('disabled');
+            });
+            modal.classList.add('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        // ==========================================
+        // EXPORTAR A CSV (BACKUP EN EXCEL)
+        // ==========================================
+        btnExport.addEventListener('click', () => {
+            if (encuestas.length === 0) { alert('No hay encuestas guardadas aún.'); return; }
+            
+            let allKeys = new Set();
+            encuestas.forEach(enc => Object.keys(enc).forEach(k => allKeys.add(k)));
+            const cabeceras = Array.from(allKeys);
+
+            let csvContent = "\uFEFF" + cabeceras.join(';') + "\n";
+
+            encuestas.forEach(e => {
+                const fila = cabeceras.map(key => {
+                    let text = e[key] || '';
+                    text = String(text).replace(/\r?\n|\r/g, ' '); // limpiar saltos de linea
+                    return `"${text.replace(/"/g, '""')}"`; // escapar comillas para excel
+                });
+                csvContent += fila.join(';') + "\n";
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            link.setAttribute("href", URL.createObjectURL(blob));
+            link.setAttribute("download", `Data_Agroconsulta_ExpoMinera_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        });
+    </script>
+</body>
+</html>
